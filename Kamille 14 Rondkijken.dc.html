@@ -369,7 +369,7 @@ const WOPEN_G = {
 };
 
 // schilderij op de binnenzijde: [wandindex, u-midden, hart hoogte, breedte, hoogte]
-const ART_G = [[3, 236, 158, 140, 106]];   // midden boven de lange kant van de hoekbank
+const ART_G = [[3, 236, 145, 120, 60, 'assets/golf-canvas.jpg']];   // canvas met golf (120 × 60, foto), midden boven de lange kant van de hoekbank
 
 function mkArtTex(T) {
   const c = document.createElement('canvas');
@@ -4489,6 +4489,19 @@ class Component extends DCLogic {
           m.castShadow = true; m.receiveShadow = true;
           d.wallGroup.add(m);
         };
+        if (a[5]) {
+          // canvas op spieraam, zonder lijst: [.., breedte, hoogte, afbeelding]
+          if (!d.artImg) d.artImg = {};
+          let tx = d.artImg[a[5]];
+          if (!tx) { tx = new T.TextureLoader().load(a[5]); if (T.SRGBColorSpace) tx.colorSpace = T.SRGBColorSpace; d.artImg[a[5]] = tx; }
+          put(aw, ah, 3.5, 1.75, new T.MeshStandardMaterial({ color: '#3E4A52', roughness: 0.85 }));
+          const cp = new T.Mesh(new T.PlaneGeometry(aw, ah), new T.MeshStandardMaterial({ map: tx, roughness: 0.8 }));
+          if (alongX) { cp.position.set(w[0] - CX + a[1], ay, w[1] - CZ + face + dir * 3.55); cp.rotation.y = dir > 0 ? 0 : Math.PI; }
+          else { cp.position.set(w[0] - CX + face + dir * 3.55, ay, w[1] - CZ + a[1]); cp.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
+          cp.receiveShadow = true;
+          d.wallGroup.add(cp);
+          return;
+        }
         put(aw, ah, 4.2, 2.1, new T.MeshStandardMaterial({ color: '#C6A374', roughness: 0.42, metalness: 0.35 }));
         put(aw - 10, ah - 10, 1.6, 4.6, new T.MeshStandardMaterial({ color: '#F6F2E9', roughness: 0.92 }));
         const pl = new T.Mesh(
