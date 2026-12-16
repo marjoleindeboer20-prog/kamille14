@@ -4495,7 +4495,7 @@ class Component extends DCLogic {
           let tx = d.artImg[a[5]];
           if (!tx) { tx = new T.TextureLoader().load(a[5]); if (T.SRGBColorSpace) tx.colorSpace = T.SRGBColorSpace; d.artImg[a[5]] = tx; }
           put(aw, ah, 3.5, 1.75, new T.MeshStandardMaterial({ color: '#3E4A52', roughness: 0.85 }));
-          const cp = new T.Mesh(new T.PlaneGeometry(aw, ah), new T.MeshStandardMaterial({ map: tx, roughness: 0.8 }));
+          const cp = new T.Mesh(new T.PlaneGeometry(aw, ah), new T.MeshStandardMaterial({ map: tx, roughness: 0.8, emissive: '#FFFFFF', emissiveMap: tx, emissiveIntensity: 0.55 }));   // licht eigen glans: de oostwand krijgt weinig daglicht, zo blijven de kleuren als op de foto
           if (alongX) { cp.position.set(w[0] - CX + a[1], ay, w[1] - CZ + face + dir * 3.55); cp.rotation.y = dir > 0 ? 0 : Math.PI; }
           else { cp.position.set(w[0] - CX + face + dir * 3.55, ay, w[1] - CZ + a[1]); cp.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
           cp.receiveShadow = true;
