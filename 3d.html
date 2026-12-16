@@ -1511,9 +1511,9 @@ function buildPiece(T, g, it, col, fabTex) {
       const hc = document.createElement('canvas'); hc.width = cw; hc.height = ch; const h = hc.getContext('2d');
       h.fillStyle = 'rgb(205,205,205)'; h.fillRect(0, 0, cw, ch);
       for (let i = 0; i < 2600; i++) {
-        const px = Math.random() * cw, py = Math.random() * ch, r = 3 + Math.random() * 7, up = Math.random() < 0.55;
+        const px = Math.random() * cw, py = Math.random() * ch, r = 2 + Math.random() * 3, up = Math.random() < 0.55;
         const gr = h.createRadialGradient(px, py, 0, px, py, r);
-        gr.addColorStop(0, up ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)'); gr.addColorStop(1, 'rgba(128,128,128,0)');
+        gr.addColorStop(0, up ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)'); gr.addColorStop(1, 'rgba(128,128,128,0)');
         h.fillStyle = gr; h.fillRect(px - r, py - r, r * 2, r * 2);
       }
       for (let i = 0; i < 26000; i++) {
@@ -1533,19 +1533,11 @@ function buildPiece(T, g, it, col, fabTex) {
         const p = (y * cw + x) * 4; o[p] = (a * 0.5 + 0.5) * 255; o[p + 1] = (b * 0.5 + 0.5) * 255; o[p + 2] = (c * 0.5 + 0.5) * 255; o[p + 3] = 255;
       }
       nx.putImageData(out, 0, 0);
-      // kleur: crème met zachte tintverschillen in de pool, groeven iets donkerder (schaduw in de insnijding)
+      // kleur: egaal crème, groeven iets donkerder (schaduw in de insnijding)
       const cc = document.createElement('canvas'); cc.width = cw; cc.height = ch; const x = cc.getContext('2d');
       x.fillStyle = col; x.fillRect(0, 0, cw, ch);
-      for (let i = 0; i < 140; i++) {
-        const px = Math.random() * cw, py = Math.random() * ch, r = 30 + Math.random() * 90, up = Math.random() < 0.5;
-        const gr = x.createRadialGradient(px, py, 0, px, py, r);
-        gr.addColorStop(0, up ? 'rgba(255,253,248,0.10)' : 'rgba(170,155,130,0.07)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-        x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2);
-      }
-      for (let i = 0; i < 22000; i++) {
-        x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,' + (0.1 + Math.random() * 0.2) + ')' : 'rgba(140,125,100,' + (0.05 + Math.random() * 0.1) + ')';
-        x.fillRect(Math.random() * cw, Math.random() * ch, 1 + Math.random(), 1 + Math.random());
-      }
+      // egale crème, alleen fijne vezelruis (geen vlekken)
+      for (let i = 0; i < 14000; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(150,135,110,0.10)'; x.fillRect(Math.random() * cw, Math.random() * ch, 2, 2); }
       // de insnijdingen zijn nauwelijks donkerder dan de pool: een zacht, lichtgrijs lijntje
       x.filter = 'blur(2.5px)'; lines(x, 7, 'rgba(165,152,132,0.12)');
       x.filter = 'blur(0.8px)'; lines(x, 2, 'rgba(150,138,118,0.22)'); x.filter = 'none';
