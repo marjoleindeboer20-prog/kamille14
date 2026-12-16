@@ -1489,24 +1489,84 @@ function buildPiece(T, g, it, col, fabTex) {
   }
 
   if (k === 'rug' && it.ting) {
-    // Karwei Tokyo Ting 200 × 290, 3,5 cm hoog: crèmekleurig hoogpolig, met ingesneden lijnen in een blokpatroon (foto)
-    const cv = document.createElement('canvas'); cv.width = 400; cv.height = 580; const x = cv.getContext('2d');
-    x.fillStyle = col; x.fillRect(0, 0, 400, 580);
-    for (let i = 0; i < 9000; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(150,135,110,0.10)'; x.fillRect(Math.random() * 400, Math.random() * 580, 2, 2); }
-    // lijnen: [u0, v0, u1, v1] als fractie van breedte (200) en lengte (290)
-    const L = [[0.17, 0, 0.17, 1], [0, 0.26, 0.17, 0.26], [0.38, 0, 0.38, 0.77], [0.38, 0.77, 0.44, 0.77], [0.44, 0.77, 0.44, 1],
-               [0.57, 0, 0.57, 0.32], [0.57, 0.32, 0.61, 0.32], [0.61, 0.32, 0.61, 1], [0.82, 0, 0.82, 0.5], [0.82, 0.5, 1, 0.5],
-               [0.82, 0.7, 1, 0.7], [0.82, 0.7, 0.82, 1]];
-    x.lineCap = 'round';
-    L.forEach(([a, b, c, e]) => {
-      x.strokeStyle = 'rgba(120,105,80,0.45)'; x.lineWidth = 4; x.beginPath(); x.moveTo(a * 400, b * 580); x.lineTo(c * 400, e * 580); x.stroke();
-      x.strokeStyle = 'rgba(255,255,255,0.5)'; x.lineWidth = 2; x.beginPath(); x.moveTo(a * 400 + 3, b * 580 + 3); x.lineTo(c * 400 + 3, e * 580 + 3); x.stroke();
-    });
-    const tx = new T.CanvasTexture(cv); if (T.SRGBColorSpace) tx.colorSpace = T.SRGBColorSpace;
-    const top = new T.MeshStandardMaterial({ map: tx, bumpMap: tx, bumpScale: 0.6, roughness: 1 });
-    const zij = new T.MeshStandardMaterial({ color: col, roughness: 1 });
-    const m = new T.Mesh(new T.BoxGeometry(w, hh, dp), [zij, zij, top, zij, zij, zij]);
-    m.position.y = hh / 2; m.receiveShadow = true; g.add(m);
+    // Karwei Tokyo Ting 200 × 290, 3,5 cm hoog: crèmekleurig hoogpolig (20 mm pool), met ingesneden lijnen in een blokpatroon (foto).
+    // Echte diepte via een normal map uit een hoogtekaart: zachte pool met plukjes, ingesneden groeven die schaduw vangen,
+    // fluweelglans (sheen) en afgeronde, bollende randen.
+    const C = buildPiece._ting || (buildPiece._ting = {});
+    const key = w + 'x' + dp + col;
+    if (!C[key]) {
+      const PX = 2.56, cw = Math.round(w * PX), ch = Math.round(dp * PX);
+      // lijnen overgetrokken van de productfoto: [u0, v0, u1, v1], u over de breedte (200), v over de lengte (290)
+      const L = [[0.166, 0, 0.166, 1], [0.208, 0, 0.208, 1], [0.389, 0, 0.389, 1], [0.605, 0, 0.605, 1], [0.782, 0, 0.782, 1],   // doorlopende lijnen
+                 [0.01, 0.168, 0.166, 0.168], [0.01, 0.258, 0.166, 0.258],                                                    // links: twee dwarslijnen
+                 [0.55, 0, 0.55, 0.77], [0.389, 0.77, 0.55, 0.77],                                                            // lang blok midden, onderkant
+                 [0.439, 0.806, 0.605, 0.806], [0.439, 0.806, 0.439, 1],                                                      // kort blok onderin
+                 [0.605, 0.314, 0.782, 0.314], [0.611, 0.352, 0.782, 0.352],                                                  // twee blokken rechts-midden
+                 [0.829, 0, 0.829, 0.494], [0.829, 0.494, 0.99, 0.494], [0.829, 0.688, 0.99, 0.688], [0.829, 0.688, 0.829, 1]];   // rechterkolom
+      const lines = (x, lw, style) => {
+        x.strokeStyle = style; x.lineWidth = lw; x.lineCap = 'round';
+        L.forEach(([a, b, c, e]) => { x.beginPath(); x.moveTo(a * cw, b * ch); x.lineTo(c * cw, e * ch); x.stroke(); });
+      };
+      // hoogtekaart: pool met plukjes en vezels, groeven diep en zacht afgerond
+      const hc = document.createElement('canvas'); hc.width = cw; hc.height = ch; const h = hc.getContext('2d');
+      h.fillStyle = 'rgb(205,205,205)'; h.fillRect(0, 0, cw, ch);
+      for (let i = 0; i < 2600; i++) {
+        const px = Math.random() * cw, py = Math.random() * ch, r = 3 + Math.random() * 7, up = Math.random() < 0.55;
+        const gr = h.createRadialGradient(px, py, 0, px, py, r);
+        gr.addColorStop(0, up ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)'); gr.addColorStop(1, 'rgba(128,128,128,0)');
+        h.fillStyle = gr; h.fillRect(px - r, py - r, r * 2, r * 2);
+      }
+      for (let i = 0; i < 26000; i++) {
+        const v = Math.random() < 0.5 ? 255 : 0;
+        h.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (0.08 + Math.random() * 0.14) + ')';
+        h.fillRect(Math.random() * cw, Math.random() * ch, 1 + Math.random(), 1 + Math.random());
+      }
+      h.filter = 'blur(2px)'; lines(h, 5, 'rgb(110,110,110)');
+      h.filter = 'blur(0.7px)'; lines(h, 2.2, 'rgb(75,75,75)'); h.filter = 'none';
+      // normal map uit de hoogtekaart
+      const src = h.getImageData(0, 0, cw, ch).data, nc = document.createElement('canvas'); nc.width = cw; nc.height = ch;
+      const nx = nc.getContext('2d'), out = nx.createImageData(cw, ch), o = out.data, S = 3.2 / 255;
+      const H = (x, y) => src[((Math.min(ch - 1, Math.max(0, y)) * cw) + Math.min(cw - 1, Math.max(0, x))) * 4];
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+        const dx = (H(x + 1, y) - H(x - 1, y)) * S, dy = (H(x, y + 1) - H(x, y - 1)) * S;
+        let a = -dx, b = dy, c = 1; const n = 1 / Math.sqrt(a * a + b * b + c * c); a *= n; b *= n; c *= n;
+        const p = (y * cw + x) * 4; o[p] = (a * 0.5 + 0.5) * 255; o[p + 1] = (b * 0.5 + 0.5) * 255; o[p + 2] = (c * 0.5 + 0.5) * 255; o[p + 3] = 255;
+      }
+      nx.putImageData(out, 0, 0);
+      // kleur: crème met zachte tintverschillen in de pool, groeven iets donkerder (schaduw in de insnijding)
+      const cc = document.createElement('canvas'); cc.width = cw; cc.height = ch; const x = cc.getContext('2d');
+      x.fillStyle = col; x.fillRect(0, 0, cw, ch);
+      for (let i = 0; i < 140; i++) {
+        const px = Math.random() * cw, py = Math.random() * ch, r = 30 + Math.random() * 90, up = Math.random() < 0.5;
+        const gr = x.createRadialGradient(px, py, 0, px, py, r);
+        gr.addColorStop(0, up ? 'rgba(255,253,248,0.10)' : 'rgba(170,155,130,0.07)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2);
+      }
+      for (let i = 0; i < 22000; i++) {
+        x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,' + (0.1 + Math.random() * 0.2) + ')' : 'rgba(140,125,100,' + (0.05 + Math.random() * 0.1) + ')';
+        x.fillRect(Math.random() * cw, Math.random() * ch, 1 + Math.random(), 1 + Math.random());
+      }
+      // de insnijdingen zijn nauwelijks donkerder dan de pool: een zacht, lichtgrijs lijntje
+      x.filter = 'blur(2.5px)'; lines(x, 7, 'rgba(165,152,132,0.12)');
+      x.filter = 'blur(0.8px)'; lines(x, 2, 'rgba(150,138,118,0.22)'); x.filter = 'none';
+      const map = new T.CanvasTexture(cc); if (T.SRGBColorSpace) map.colorSpace = T.SRGBColorSpace;
+      const nrm = new T.CanvasTexture(nc);
+      [map, nrm].forEach(tx => { tx.repeat.set(1 / w, 1 / dp); tx.offset.set(0.5, 0.5); tx.anisotropy = 8; });
+      const pluche = { roughness: 1, sheen: 1, sheenRoughness: 0.45, sheenColor: new T.Color('#FFFFFF') };
+      C[key] = {
+        top: new T.MeshPhysicalMaterial(Object.assign({ color: '#FFFFFF', map, normalMap: nrm, normalScale: new T.Vector2(0.9, 0.9) }, pluche)),
+        zij: new T.MeshPhysicalMaterial(Object.assign({ color: new T.Color(col).multiplyScalar(0.95) }, pluche))
+      };
+    }
+    // afgeronde rechthoek met bollende rand (bevel): de pool loopt rond over de band
+    const bs = 1.6, bt = 1.1, rr = 4, hw = w / 2 - bs, hd = dp / 2 - bs;
+    const sh = new T.Shape();
+    sh.moveTo(-hw + rr, -hd); sh.lineTo(hw - rr, -hd); sh.quadraticCurveTo(hw, -hd, hw, -hd + rr);
+    sh.lineTo(hw, hd - rr); sh.quadraticCurveTo(hw, hd, hw - rr, hd); sh.lineTo(-hw + rr, hd);
+    sh.quadraticCurveTo(-hw, hd, -hw, hd - rr); sh.lineTo(-hw, -hd + rr); sh.quadraticCurveTo(-hw, -hd, -hw + rr, -hd);
+    const geo = new T.ExtrudeGeometry(sh, { depth: Math.max(0.4, hh - 2 * bt), bevelEnabled: true, bevelSize: bs, bevelThickness: bt, bevelSegments: 4, curveSegments: 4 });
+    const m = new T.Mesh(geo, [C[key].top, C[key].zij]);
+    m.rotation.x = -Math.PI / 2; m.position.y = bt; m.castShadow = true; m.receiveShadow = true; g.add(m);
     return;
   }
 
